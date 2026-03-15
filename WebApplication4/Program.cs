@@ -41,11 +41,11 @@ builder.Services.AddIdentity<User, IdentityRole>(opts =>
     opts.Lockout.AllowedForNewUsers = true;
 }).AddEntityFrameworkStores<ApplicationContext>().AddDefaultTokenProviders();
 builder.Services.AddAuthentication()
-                .AddGoogle(options =>
-                {
-                    options.ClientId = "596714054566-0t7nnfhpb14l1fabr3ei8luhc6fm9rpj.apps.googleusercontent.com";
-                    options.ClientSecret = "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";
-                });
+    .AddGoogle(options =>
+    {
+        options.ClientId = builder.Configuration["GoogleOAuth:ClientId"];
+        options.ClientSecret = builder.Configuration["GoogleOAuth:ClientSecret"];
+    });
 
 var app = builder.Build();
 

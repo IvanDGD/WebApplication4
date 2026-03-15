@@ -32,10 +32,8 @@ builder.Services.AddIdentity<User, IdentityRole>(opts =>
     opts.Password.RequireUppercase = false;
     opts.Password.RequireDigit = false;
 
-    // Отключаем требование подтверждения email — подтверждаем вручную при регистрации
     opts.SignIn.RequireConfirmedEmail = false;
 
-    // Включаем блокировку по количеству неудачных попыток
     opts.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     opts.Lockout.MaxFailedAccessAttempts = 5;
     opts.Lockout.AllowedForNewUsers = true;

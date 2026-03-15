@@ -1,0 +1,47 @@
+@model Post
+
+<h2>Редактировать пост</h2>
+
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" name="Id" value="@Model.Id" />
+
+    <div class="form-group mb-3">
+        <label for="Title" class="form-label">Название *</label>
+        <input type="text" name="Title" class="form-control" value="@Model.Title" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="Content" class="form-label">Содержание *</label>
+        <textarea name="Content" class="form-control" rows="6">@Model.Content</textarea>
+        <span asp-validation-for="Content" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="Visibility" class="form-label">Видимость поста *</label>
+        <select name="Visibility" class="form-control">
+            <option value="0" selected="@(Model.Visibility == PostVisibility.Public)">Публичный (видят все)</option>
+            <option value="1" selected="@(Model.Visibility == PostVisibility.Private)">Приватный (видите только вы)</option>
+            <option value="2" selected="@(Model.Visibility == PostVisibility.FriendsOnly)">Для друзей (видят только ваши друзья)</option>
+        </select>
+        <span asp-validation-for="Visibility" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mb-3">
+        <label for="ImageURL" class="form-label">URL изображения</label>
+        <input type="url" name="ImageURL" class="form-control" value="@Model.ImageURL" />
+        <span asp-validation-for="ImageURL" class="text-danger"></span>
+        <small class="form-text text-muted">Оставьте пустым, если изображение не требуется</small>
+    </div>
+
+    <div class="form-group">
+        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+        <a class="btn btn-secondary" asp-action="Index">Отмена</a>
+    </div>
+</form>
+
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+

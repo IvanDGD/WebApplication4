@@ -1,0 +1,62 @@
+﻿@model IEnumerable<WebApplication4.Models.Post>
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+@if (User.Identity.IsAuthenticated)
+{
+    <p>@User.Identity.Name</p>
+    <form method="post" asp-controller="Account" asp-action="Logout">
+        @Html.AntiForgeryToken()
+        <input type="submit" value="Выход" />
+    </form>
+    if(User.IsInRole("Admin"))
+    {
+        <a asp-controller="Users" asp-action="Index">Пользователи</a>
+        <a asp-controller="Roles" asp-action="Index">Роли</a>
+        <a asp-controller="Posts" asp-action="Index">Посты</a>
+    }
+}
+else
+{
+    <a asp-controller="Account" asp-action="Login">Вход</a>
+    <a asp-controller="Account" asp-action="Register">Регистрация</a>
+}
+
+<h2 class="mt-4">Лента постов</h2>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Нет доступных постов.</p>
+}
+else
+{
+    @foreach (var post in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">@post.Title</h5>
+                <h6 class="card-subtitle mb-2 text-muted">
+                    @post.User?.Email · @post.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                    @if (post.Visibility == WebApplication4.Models.PostVisibility.Private)
+                    {
+                        <span class="badge bg-secondary ms-1">Приватный</span>
+                    }
+                    else if (post.Visibility == WebApplication4.Models.PostVisibility.FriendsOnly)
+                    {
+                        <span class="badge bg-info ms-1">Для друзей</span>
+                    }
+                </h6>
+                <p class="card-text">@post.Content</p>
+                @if (!string.IsNullOrEmpty(post.ImageURL))
+                {
+                    <img src="@post.ImageURL" class="img-fluid rounded" alt="Изображение поста" style="max-height:300px;" />
+                }
+                @if (User.IsInRole("Admin") || User.IsInRole("Moderator"))
+                {
+                    <a class="btn btn-sm btn-warning" asp-action="Edit" asp-controller="Posts" asp-route-id="@post.Id">Изменить</a>
+                }
+            </div>
+        </div>
+    }
+}

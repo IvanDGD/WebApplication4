@@ -1,0 +1,44 @@
+@model IEnumerable<Friend>
+
+<h1>Мои друзья</h1>
+
+<a class="btn btn-sm btn-primary" asp-action="Requests">Запросы в друзья</a>
+
+<div class="alert alert-info" role="alert">
+    <strong>@Html.Raw(ViewBag.Message ?? "")</strong>
+</div>
+
+@if (Model.Count() == 0)
+{
+    <p>У вас нет друзей. <a asp-controller="Users" asp-action="Index">Найти пользователей</a></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Год</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var friend in Model)
+            {
+                var friendUser = friend.RequesterId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value 
+                    ? friend.Addressee 
+                    : friend.Requester;
+
+                <tr>
+                    <td>@friendUser?.Email</td>
+                    <td>@friendUser?.Year</td>
+                    <td>
+                        <form asp-action="Remove" asp-route-id="@friend.Id" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger">Удалить из друзей</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,63 @@
+﻿@model IEnumerable<Post>
+
+<h1>Посты</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<a class="btn btn-primary mb-3" asp-action="Create">+ Добавить пост</a>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Нет постов. <a asp-action="Create">Создайте первый пост!</a>
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var post in Model)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    @if (!string.IsNullOrEmpty(post.ImageURL))
+                    {
+                        <img src="@post.ImageURL" class="card-img-top" alt="@post.Title" style="height: 200px; object-fit: cover;" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@post.Title</h5>
+                        <p class="card-text">@Html.Raw(post.Content.Length > 100 ? post.Content.Substring(0, 100) + "..." : post.Content)</p>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                Видимость: <span class="badge bg-info">@post.Visibility</span>
+                            </small>
+                        </p>
+                        <p class="card-text">
+                            <small class="text-muted">@post.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                        </p>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a class="btn btn-sm btn-primary" asp-action="Details" asp-route-id="@post.Id">Просмотр</a>
+                        <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@post.Id">Изменить</a>
+                        <form asp-action="Delete" asp-route-id="@post.Id" method="post" style="display:inline;" onsubmit="return confirm('Вы уверены?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

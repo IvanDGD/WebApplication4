@@ -1,0 +1,48 @@
+@model IEnumerable<User>
+@{
+    var friendStatus = ViewBag.FriendStatus as Dictionary<string, string> ?? new Dictionary<string, string>();
+}
+<h1>Пользователи</h1>
+<a class="btn btn-sm btn-primary" asp-controller="Friends" asp-action="Index">Мои друзья</a>
+<a class="btn btn-sm btn-primary" asp-controller="Friends" asp-action="Requests">Запросы в друзья</a>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Год</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            var status = friendStatus.ContainsKey(user.Id) ? friendStatus[user.Id] : null;
+            <tr>
+                <td>@user.Email</td>
+                <td>@user.Year</td>
+                <td>
+                    @if (status == "accepted")
+                    {
+                        <span class="btn btn-sm btn-success disabled">✓ В друзьях</span>
+                    }
+                    else if (status == "pending_sent")
+                    {
+                        <span class="btn btn-sm btn-secondary disabled">⏳ Запрос отправлен</span>
+                    }
+                    else if (status == "pending_received")
+                    {
+                        <span class="btn btn-sm btn-warning disabled">📩 Хочет дружить</span>
+                    }
+                    else
+                    {
+                        <form asp-controller="Friends" asp-action="SendRequest" method="post" style="display:inline">
+                            <input type="hidden" name="userId" value="@user.Id" />
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-primary">Добавить в друзья</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
